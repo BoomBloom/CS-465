@@ -29,35 +29,37 @@
       </div>
     }
 
-    <div class="mt-auto pt-2 border-top d-flex justify-content-between align-items-center gap-2">
-      <button type="button" class="btn btn-primary btn-sm" (click)="editTrip(trip)">
-        Edit Trip
-      </button>
-
-      @if (!confirmingDelete()) {
-        <button type="button" class="btn btn-outline-danger btn-sm" (click)="requestDelete()">
-          Delete
+    @if (isLoggedIn()) {
+      <div class="mt-auto pt-2 border-top d-flex justify-content-between align-items-center gap-2">
+        <button type="button" class="btn btn-primary btn-sm" (click)="editTrip(trip)">
+          Edit Trip
         </button>
-      } @else {
-        <div class="d-flex align-items-center gap-1">
-          <button
-            type="button"
-            class="btn btn-danger btn-sm"
-            [disabled]="deleting()"
-            (click)="confirmDelete()"
-          >
-            {{ deleting() ? 'Deleting...' : 'Confirm' }}
+
+        @if (!confirmingDelete()) {
+          <button type="button" class="btn btn-outline-danger btn-sm" (click)="requestDelete()">
+            Delete
           </button>
-          <button
-            type="button"
-            class="btn btn-outline-secondary btn-sm"
-            [disabled]="deleting()"
-            (click)="cancelDelete()"
-          >
-            Cancel
-          </button>
-        </div>
-      }
-    </div>
+        } @else {
+          <div class="d-flex align-items-center gap-1">
+            <button
+              type="button"
+              class="btn btn-danger btn-sm"
+              [disabled]="deleting()"
+              (click)="confirmDelete()"
+            >
+              {{ deleting() ? 'Deleting...' : 'Confirm' }}
+            </button>
+            <button
+              type="button"
+              class="btn btn-outline-secondary btn-sm"
+              [disabled]="deleting()"
+              (click)="cancelDelete()"
+            >
+              Cancel
+            </button>
+          </div>
+        }
+      </div>
+    }
   </div>
 </div>

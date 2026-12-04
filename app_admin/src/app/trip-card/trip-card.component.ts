@@ -2,6 +2,7 @@ import { CurrencyPipe, DatePipe } from '@angular/common';
 import { Component, EventEmitter, inject, Input, Output, signal } from '@angular/core';
 import { Router } from '@angular/router';
 import { Trip } from '../models/trip';
+import { AuthenticationService } from '../services/authentication.service';
 import { TripData } from '../services/trip-data.service';
 
 @Component({
@@ -16,10 +17,15 @@ export class TripCard {
 
   private readonly router = inject(Router);
   private readonly tripData = inject(TripData);
+  private readonly authenticationService = inject(AuthenticationService);
 
   protected readonly confirmingDelete = signal(false);
   protected readonly deleting = signal(false);
   protected readonly deleteError = signal('');
+
+  isLoggedIn(): boolean {
+    return this.authenticationService.isLoggedIn();
+  }
 
   editTrip(trip: Trip): void {
     localStorage.removeItem('tripCode');

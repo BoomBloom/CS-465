@@ -1,6 +1,7 @@
 import { Component, inject, OnInit, signal } from '@angular/core';
 import { Router } from '@angular/router';
 import { Trip } from '../models/trip';
+import { AuthenticationService } from '../services/authentication.service';
 import { TripData } from '../services/trip-data.service';
 import { TripCard } from '../trip-card/trip-card.component';
 
@@ -13,6 +14,7 @@ import { TripCard } from '../trip-card/trip-card.component';
 export class TripListing implements OnInit {
   private readonly tripData = inject(TripData);
   private readonly router = inject(Router);
+  private readonly authenticationService = inject(AuthenticationService);
 
   protected readonly trips = signal<Trip[]>([]);
   protected readonly loading = signal(true);
@@ -46,6 +48,10 @@ export class TripListing implements OnInit {
 
   addTrip(): void {
     this.router.navigate(['add-trip']);
+  }
+
+  isLoggedIn(): boolean {
+    return this.authenticationService.isLoggedIn();
   }
 
   onTripDeleted(deletedCode: string): void {

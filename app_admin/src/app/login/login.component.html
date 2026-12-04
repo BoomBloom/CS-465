@@ -1,0 +1,87 @@
+<div class="row justify-content-center py-4">
+  <div class="col-12 col-md-7 col-lg-5">
+    <div class="card shadow-sm">
+      <div class="card-header bg-white d-flex justify-content-between align-items-center">
+        <h2 class="h4 mb-0">{{ mode() === 'login' ? 'Admin Login' : 'Register Admin User' }}</h2>
+        <div class="btn-group btn-group-sm" role="group" aria-label="Authentication mode">
+          <button
+            type="button"
+            class="btn"
+            [class.btn-primary]="mode() === 'login'"
+            [class.btn-outline-primary]="mode() !== 'login'"
+            (click)="setMode('login')"
+          >
+            Sign In
+          </button>
+          <button
+            type="button"
+            class="btn"
+            [class.btn-primary]="mode() === 'register'"
+            [class.btn-outline-primary]="mode() !== 'register'"
+            (click)="setMode('register')"
+          >
+            Register
+          </button>
+        </div>
+      </div>
+
+      <div class="card-body p-4">
+        <form (ngSubmit)="onLoginSubmit()">
+          @if (formError()) {
+            <div role="alert" class="alert alert-danger">
+              {{ formError() }}
+            </div>
+          }
+
+          @if (mode() === 'register') {
+            <div class="mb-3">
+              <label for="name" class="form-label">Name</label>
+              <input
+                type="text"
+                class="form-control"
+                id="name"
+                name="name"
+                placeholder="Enter full name"
+                [(ngModel)]="credentials.name"
+              />
+            </div>
+          }
+
+          <div class="mb-3">
+            <label for="email" class="form-label">Email Address</label>
+            <input
+              type="email"
+              class="form-control"
+              id="email"
+              name="email"
+              placeholder="Enter email address"
+              [(ngModel)]="credentials.email"
+            />
+          </div>
+
+          <div class="mb-4">
+            <label for="password" class="form-label">Password</label>
+            <input
+              type="password"
+              class="form-control"
+              id="password"
+              name="password"
+              placeholder="Enter password"
+              [(ngModel)]="credentials.password"
+            />
+          </div>
+
+          <div class="d-grid">
+            <button type="submit" class="btn btn-primary" [disabled]="submitting()">
+              @if (submitting()) {
+                {{ mode() === 'login' ? 'Signing In...' : 'Creating Account...' }}
+              } @else {
+                {{ mode() === 'login' ? 'Sign In!' : 'Register & Sign In' }}
+              }
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>

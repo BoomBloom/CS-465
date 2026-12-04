@@ -4,6 +4,26 @@ Welcome to the **Travlr Getaways** web application repository for **CS 465 (Full
 
 ---
 
+## Module Seven: Security & JWT Authentication
+
+In this module, authentication and route protection are added across both the **Express REST API (`app_api`)** and the **Angular Admin SPA (`app_admin`)** using **Passport Local**, **PBKDF2-SHA512** password hashing, and **JSON Web Tokens (JWT)**.
+
+### Objectives & Rubric Criteria Addressed
+
+1. **Backend Authentication & Protected API Endpoints (`app_api`, `app.js`):**
+   - `User` Mongoose schema (`app_api/models/user.js`) storing `email`, `name`, `hash`, and `salt`, with `setPassword()`, `validPassword()`, and `generateJWT()` (1-hour expiry signed with `process.env.JWT_SECRET`).
+   - Passport local strategy (`app_api/config/passport.js`) authenticating users by `email` and password.
+   - Authentication controller (`app_api/controllers/authentication.js`) and routes (`POST /api/register`, `POST /api/login`) in `app_api/routes/index.js`.
+   - `authenticateJWT` middleware protecting mutating endpoints (`POST /api/trips`, `PUT /api/trips/:tripCode`, `DELETE /api/trips/:tripCode`) while keeping public read endpoints (`GET /api/trips`, `GET /api/trips/:tripCode`) accessible.
+   - `.env` (gitignored; template in `.env.example`) loaded via `dotenv` in `app.js`, plus Passport initialization and `UnauthorizedError` 401 handling.
+2. **Angular Admin SPA Security (`app_admin/`):**
+   - `BROWSER_STORAGE` localStorage injection token (`app_admin/src/app/storage.ts`), `User` (`app_admin/src/app/models/user.ts`), and `AuthResponse` (`app_admin/src/app/models/auth-response.ts`).
+   - `AuthenticationService` (`app_admin/src/app/services/authentication.service.ts`) managing `travlr-token` persistence, token expiration checks (`isLoggedIn()`), `getCurrentUser()`, `login()`, `register()`, and `logout()`.
+   - `JwtInterceptor` (`app_admin/src/app/utils/jwt.interceptor.ts`) automatically attaching `Authorization: Bearer <token>` headers to non-auth API calls, wired in `app_admin/src/app/app.config.ts`.
+   - `Login` component (`app_admin/src/app/login/`), `authGuard` (`app_admin/src/app/guards/auth.guard.ts`) protecting `/add-trip` and `/edit-trip`, and conditional CRUD UI controls in `Navbar`, `TripListing`, and `TripCard`.
+
+---
+
 ## Module Six: Angular Admin SPA Components & Full REST CRUD
 
 In this module, the administrative **Single-Page Application (SPA)** is built under `app_admin/` using **Angular** and **Bootstrap CSS**, backed by full **CRUD** (`POST`, `GET`, `PUT`, `DELETE`) REST endpoints on the Express API (`app_api`).

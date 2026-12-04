@@ -6,9 +6,11 @@
         Manage Travlr Getaways destination packages synced with MongoDB.
       </p>
     </div>
-    <button type="button" class="btn btn-info text-white fw-semibold" (click)="addTrip()">
-      + Add Trip
-    </button>
+    @if (isLoggedIn()) {
+      <button type="button" class="btn btn-info text-white fw-semibold" (click)="addTrip()">
+        + Add Trip
+      </button>
+    }
   </div>
 
   @if (loading()) {
@@ -30,9 +32,11 @@
         <p class="text-body-secondary mb-3">
           Create your first trip package to display it in the catalog and public website.
         </p>
-        <button type="button" class="btn btn-info text-white fw-semibold" (click)="addTrip()">
-          + Add Trip
-        </button>
+        @if (isLoggedIn()) {
+          <button type="button" class="btn btn-info text-white fw-semibold" (click)="addTrip()">
+            + Add Trip
+          </button>
+        }
       </div>
     </div>
   } @else {

@@ -76,5 +76,6 @@ connect();
 
 // Bring in Mongoose schema definitions
 require('./travlr');
+require('./user');
 
 module.exports = mongoose;

@@ -25,11 +25,13 @@
         >
           Trips
         </a>
-        <a class="nav-link" routerLink="/add-trip" routerLinkActive="active">
-          Add Trip
-        </a>
+        @if (isLoggedIn()) {
+          <a class="nav-link" routerLink="/add-trip" routerLinkActive="active">
+            Add Trip
+          </a>
+        }
       </div>
-      <div class="navbar-nav">
+      <div class="navbar-nav align-items-lg-center gap-lg-2">
         <a
           class="nav-link"
           href="http://localhost:3000/travel"
@@ -38,6 +40,18 @@
         >
           View Public Site
         </a>
+        @if (!isLoggedIn()) {
+          <a class="nav-link" routerLink="/login" routerLinkActive="active">
+            Log In
+          </a>
+        } @else {
+          <span class="navbar-text text-light small me-2">
+            Signed in as {{ getCurrentUserName() }}
+          </span>
+          <button type="button" class="btn btn-outline-light btn-sm" (click)="onLogout()">
+            Log Out
+          </button>
+        }
       </div>
     </div>
   </div>

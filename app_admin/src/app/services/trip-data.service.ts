@@ -1,9 +1,13 @@
 import { HttpClient } from '@angular/common/http';
-import { inject, Service } from '@angular/core';
+import { inject, Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
+import { AuthResponse } from '../models/auth-response';
 import { Trip } from '../models/trip';
+import { User } from '../models/user';
 
-@Service()
+@Injectable({
+  providedIn: 'root',
+})
 export class TripData {
   private readonly http = inject(HttpClient);
   private readonly apiBaseUrl = 'http://localhost:3000/api';
@@ -29,5 +33,26 @@ export class TripData {
     return this.http.delete<{ message: string; trip: Trip }>(
       `${this.tripsUrl}/${encodeURIComponent(tripCode)}`
     );
+  }
+
+  login(user: User, passwd: string): Observable<AuthResponse> {
+    return this.handleAuthAPICall('login', user, passwd);
+  }
+
+  register(user: User, passwd: string): Observable<AuthResponse> {
+    return this.handleAuthAPICall('register', user, passwd);
+  }
+
+  private handleAuthAPICall(
+    endpoint: 'login' | 'register',
+    user: User,
+    passwd: string
+  ): Observable<AuthResponse> {
+    const formData = {
+      name: user.name,
+      email: user.email,
+      password: passwd,
+    };
+    return this.http.post<AuthResponse>(`${this.apiBaseUrl}/${endpoint}`, formData);
   }
 }
