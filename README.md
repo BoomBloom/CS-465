@@ -4,6 +4,36 @@ Welcome to the **Travlr Getaways** web application repository for **CS 465 (Full
 
 ---
 
+## Module Six: Angular Admin SPA Components & Full REST CRUD
+
+In this module, the administrative **Single-Page Application (SPA)** is built under `app_admin/` using **Angular** and **Bootstrap CSS**, backed by full **CRUD** (`POST`, `GET`, `PUT`, `DELETE`) REST endpoints on the Express API (`app_api`).
+
+### Objectives & Rubric Criteria Addressed
+
+1. **Full CRUD REST API (`app_api/controllers/trips.js`, `app_api/routes/index.js`, `app.js`):**
+   - `GET /api/trips` & `GET /api/trips/:tripCode`: Retrieve all trips or a single trip by code.
+   - `POST /api/trips` (`tripsAddTrip`): Validates and inserts a new trip into MongoDB (`201 Created`, or `400 Bad Request` on validation/duplicate code errors).
+   - `PUT /api/trips/:tripCode` (`tripsUpdateTrip`): Updates an existing trip by code with schema validation (`200 OK`, `404 Not Found`, or `400 Bad Request`).
+   - `DELETE /api/trips/:tripCode` (`tripsDeleteTrip`): Removes a trip by code (`200 OK` or `404 Not Found`).
+   - Updated `/api` CORS middleware in `app.js` to allow `GET, POST, PUT, DELETE, OPTIONS` and respond cleanly to `OPTIONS` preflight requests.
+2. **Angular Admin SPA (`app_admin/`):**
+   - `Trip` interface (`app_admin/src/app/models/trip.ts`) and reactive form/date utilities (`app_admin/src/app/utils/trip-form.ts`).
+   - `TripData` service (`app_admin/src/app/services/trip-data.service.ts`) implementing `getTrips()`, `getTrip()`, `addTrip()`, `updateTrip()`, and `deleteTrip()` against `http://localhost:3000/api/trips`.
+   - `Navbar` (`app_admin/src/app/navbar/`), `TripListing` (`app_admin/src/app/trip-listing/`), and refactored reusable `TripCard` (`app_admin/src/app/trip-card/`) styled with Bootstrap 5.
+   - `AddTrip` (`app_admin/src/app/add-trip/`) and `EditTrip` (`app_admin/src/app/edit-trip/`) components using Angular reactive forms, validation, and client-side routing (`app_admin/src/app/app.routes.ts`).
+3. **Running the Admin SPA Alongside Express:**
+   ```bash
+   # Terminal 1: Start Express API and public website on http://localhost:3000
+   npm start
+
+   # Terminal 2: Start Angular Admin SPA on http://localhost:4200
+   cd app_admin
+   npm install
+   npm start
+   ```
+
+---
+
 ## Module Five: Separation of Concerns & RESTful API Refactoring
 
 In this module, database access is fully decoupled from the Express MVC server (`app_server`) and isolated behind the standalone RESTful API layer (`app_api`) mounted at `/api` (case-insensitive, supporting `/API` as well). This separation allows the API to serve multiple clients—the Express Handlebars server, future Angular SPAs, and external HTTP callers such as Postman.

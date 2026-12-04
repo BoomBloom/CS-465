@@ -1,0 +1,160 @@
+<div class="row justify-content-center">
+  <div class="col-12 col-lg-8">
+    <div class="card shadow-sm">
+      <div class="card-header bg-white d-flex justify-content-between align-items-center">
+        <h2 class="h4 mb-0">Edit Trip</h2>
+        <a routerLink="/" class="btn btn-outline-secondary btn-sm">Back to Trips</a>
+      </div>
+      <div class="card-body">
+        @if (loading()) {
+          <div class="d-flex align-items-center gap-2 text-body-secondary py-4 justify-content-center">
+            <div class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></div>
+            <span>Loading trip details...</span>
+          </div>
+        } @else {
+          @if (errorMessage()) {
+            <div class="alert alert-danger" role="alert">
+              {{ errorMessage() }}
+            </div>
+          }
+
+          <form [formGroup]="editForm" (ngSubmit)="onSubmit()" novalidate>
+            <div class="row g-3">
+              <div class="col-md-4">
+                <label for="editTripCode" class="form-label">Code</label>
+                <input
+                  id="editTripCode"
+                  type="text"
+                  formControlName="code"
+                  placeholder="Code"
+                  class="form-control"
+                  [class.is-invalid]="submitted() && f['code'].errors"
+                />
+                @if (submitted() && f['code'].errors?.['required']) {
+                  <div class="invalid-feedback">Trip Code is required.</div>
+                }
+              </div>
+
+              <div class="col-md-8">
+                <label for="editTripName" class="form-label">Name</label>
+                <input
+                  id="editTripName"
+                  type="text"
+                  formControlName="name"
+                  placeholder="Name"
+                  class="form-control"
+                  [class.is-invalid]="submitted() && f['name'].errors"
+                />
+                @if (submitted() && f['name'].errors?.['required']) {
+                  <div class="invalid-feedback">Trip Name is required.</div>
+                }
+              </div>
+
+              <div class="col-md-6">
+                <label for="editTripLength" class="form-label">Length</label>
+                <input
+                  id="editTripLength"
+                  type="text"
+                  formControlName="length"
+                  placeholder="Length"
+                  class="form-control"
+                  [class.is-invalid]="submitted() && f['length'].errors"
+                />
+                @if (submitted() && f['length'].errors?.['required']) {
+                  <div class="invalid-feedback">Length is required.</div>
+                }
+              </div>
+
+              <div class="col-md-6">
+                <label for="editTripStart" class="form-label">Start Date</label>
+                <input
+                  id="editTripStart"
+                  type="date"
+                  formControlName="start"
+                  class="form-control"
+                  [class.is-invalid]="submitted() && f['start'].errors"
+                />
+                @if (submitted() && f['start'].errors?.['required']) {
+                  <div class="invalid-feedback">Start Date is required.</div>
+                }
+              </div>
+
+              <div class="col-md-6">
+                <label for="editTripResort" class="form-label">Resort</label>
+                <input
+                  id="editTripResort"
+                  type="text"
+                  formControlName="resort"
+                  placeholder="Resort"
+                  class="form-control"
+                  [class.is-invalid]="submitted() && f['resort'].errors"
+                />
+                @if (submitted() && f['resort'].errors?.['required']) {
+                  <div class="invalid-feedback">Resort is required.</div>
+                }
+              </div>
+
+              <div class="col-md-6">
+                <label for="editTripPerPerson" class="form-label">Per Person ($)</label>
+                <input
+                  id="editTripPerPerson"
+                  type="text"
+                  formControlName="perPerson"
+                  placeholder="Per Person"
+                  class="form-control"
+                  [class.is-invalid]="submitted() && f['perPerson'].errors"
+                />
+                @if (submitted() && f['perPerson'].errors?.['required']) {
+                  <div class="invalid-feedback">Price Per Person is required.</div>
+                }
+              </div>
+
+              <div class="col-12">
+                <label for="editTripImage" class="form-label">Image Filename</label>
+                <input
+                  id="editTripImage"
+                  type="text"
+                  formControlName="image"
+                  list="editTripImageOptions"
+                  placeholder="Image"
+                  class="form-control"
+                  [class.is-invalid]="submitted() && f['image'].errors"
+                />
+                <datalist id="editTripImageOptions">
+                  @for (img of availableImages; track img) {
+                    <option [value]="img"></option>
+                  }
+                </datalist>
+                @if (submitted() && f['image'].errors?.['required']) {
+                  <div class="invalid-feedback">Image Filename is required.</div>
+                }
+              </div>
+
+              <div class="col-12">
+                <label for="editTripDescription" class="form-label">Description</label>
+                <textarea
+                  id="editTripDescription"
+                  rows="4"
+                  formControlName="description"
+                  placeholder="Description"
+                  class="form-control"
+                  [class.is-invalid]="submitted() && f['description'].errors"
+                ></textarea>
+                @if (submitted() && f['description'].errors?.['required']) {
+                  <div class="invalid-feedback">Description is required.</div>
+                }
+              </div>
+            </div>
+
+            <div class="d-flex justify-content-end gap-2 mt-4">
+              <a routerLink="/" class="btn btn-outline-secondary">Cancel</a>
+              <button type="submit" class="btn btn-primary fw-semibold" [disabled]="saving()">
+                {{ saving() ? 'Saving...' : 'Update Trip' }}
+              </button>
+            </div>
+          </form>
+        }
+      </div>
+    </div>
+  </div>
+</div>

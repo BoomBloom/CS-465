@@ -1,0 +1,8 @@
+.trip-card-img {
+  height: 190px;
+  object-fit: cover;
+}
+
+.trip-description :last-child {
+  margin-bottom: 0;
+}
