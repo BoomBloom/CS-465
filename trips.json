@@ -28,5 +28,35 @@
         "perPerson": "1999.00",
         "image": "reef3.jpg",
         "description": "<p>Claire’s REEF from database - Donec sed felis risus. Nulla facilisi. Donec a orci tellus, et auctor odio. Fusce ac orci nibh, quis semper arcu. Cras orci neque, euismod et accumsan ac, sagittis molestie lorem. Proin odio sapien, elementum at tempor non.</p><p>Vulputate eget libero. In hac habitasse platea dictumst. Integer purus justo, egestas eu consectetur eu, cursus in tortor. Quisque nec nunc ac mi ultrices iaculis.</p>"
+    },
+    {
+        "code": "BARB260510",
+        "name": "Barbados Bay Retreat",
+        "length": "5 nights / 6 days",
+        "start": "2026-05-10T08:00:00Z",
+        "resort": "Castaway Cove, 4 stars",
+        "perPerson": "1299.00",
+        "image": "deluxe.jpg",
+        "description": "<p>Barbados Bay Retreat - Relax along crystal-clear turquoise waters with beachfront suite accommodations, guided snorkeling excursions, and sunset coastal dining.</p><p>Includes airport transfers, daily breakfast, and full access to resort water sports and wellness amenities.</p>"
+    },
+    {
+        "code": "TAHI260618",
+        "name": "Tahiti Lagoon Escape",
+        "length": "6 nights / 7 days",
+        "start": "2026-06-18T08:00:00Z",
+        "resort": "Hedonist Heaven, 5 stars",
+        "perPerson": "1799.00",
+        "image": "suite.jpg",
+        "description": "<p>Tahiti Lagoon Escape - Experience overwater bungalow luxury above vibrant coral gardens with private lagoon access and island-hopping catamaran charters.</p><p>Curated for travelers seeking secluded tropical scenery, fine Polynesian cuisine, and guided reef tours.</p>"
+    },
+    {
+        "code": "KAYA260722",
+        "name": "Key Largo Kayak & Dive",
+        "length": "3 nights / 4 days",
+        "start": "2026-07-22T08:00:00Z",
+        "resort": "Sea Sound Lodge, 4 stars",
+        "perPerson": "899.00",
+        "image": "kayak.jpg",
+        "description": "<p>Key Largo Kayak & Dive - Paddle through serene mangrove channels at sunrise and explore protected marine sanctuary reefs with certified dive instructors.</p><p>All kayak gear, snorkel equipment, and guided eco-tour permits are included in the per-person rate.</p>"
     }
 ]
