@@ -1,309 +1,292 @@
-# CS 465: Full Stack Development I - Travlr Getaways
+# CS 465: Full Stack Development I — Travlr Getaways
 
-Welcome to the **Travlr Getaways** web application repository for **CS 465 (Full Stack Development I)** at Southern New Hampshire University (SNHU). Over the course of the semester, this project evolves into a full **MEAN stack** (MongoDB, Express, Angular, Node.js) application featuring a customer-facing portal and an administrative single-page application (SPA).
-
----
-
-## Module Seven: Security & JWT Authentication
-
-In this module, authentication and route protection are added across both the **Express REST API (`app_api`)** and the **Angular Admin SPA (`app_admin`)** using **Passport Local**, **PBKDF2-SHA512** password hashing, and **JSON Web Tokens (JWT)**.
-
-### Objectives & Rubric Criteria Addressed
-
-1. **Backend Authentication & Protected API Endpoints (`app_api`, `app.js`):**
-   - `User` Mongoose schema (`app_api/models/user.js`) storing `email`, `name`, `hash`, and `salt`, with `setPassword()`, `validPassword()`, and `generateJWT()` (1-hour expiry signed with `process.env.JWT_SECRET`).
-   - Passport local strategy (`app_api/config/passport.js`) authenticating users by `email` and password.
-   - Authentication controller (`app_api/controllers/authentication.js`) and routes (`POST /api/register`, `POST /api/login`) in `app_api/routes/index.js`.
-   - `authenticateJWT` middleware protecting mutating endpoints (`POST /api/trips`, `PUT /api/trips/:tripCode`, `DELETE /api/trips/:tripCode`) while keeping public read endpoints (`GET /api/trips`, `GET /api/trips/:tripCode`) accessible.
-   - `.env` (gitignored; template in `.env.example`) loaded via `dotenv` in `app.js`, plus Passport initialization and `UnauthorizedError` 401 handling.
-2. **Angular Admin SPA Security (`app_admin/`):**
-   - `BROWSER_STORAGE` localStorage injection token (`app_admin/src/app/storage.ts`), `User` (`app_admin/src/app/models/user.ts`), and `AuthResponse` (`app_admin/src/app/models/auth-response.ts`).
-   - `AuthenticationService` (`app_admin/src/app/services/authentication.service.ts`) managing `travlr-token` persistence, token expiration checks (`isLoggedIn()`), `getCurrentUser()`, `login()`, `register()`, and `logout()`.
-   - `JwtInterceptor` (`app_admin/src/app/utils/jwt.interceptor.ts`) automatically attaching `Authorization: Bearer <token>` headers to non-auth API calls, wired in `app_admin/src/app/app.config.ts`.
-   - `Login` component (`app_admin/src/app/login/`), `authGuard` (`app_admin/src/app/guards/auth.guard.ts`) protecting `/add-trip` and `/edit-trip`, and conditional CRUD UI controls in `Navbar`, `TripListing`, and `TripCard`.
+Welcome to the **Travlr Getaways** full-stack web application repository for **CS 465 (Full Stack Development I)** at Southern New Hampshire University (SNHU). Built across eight progressive milestones on the **MEAN stack** (MongoDB, Express, Angular, Node.js), this project delivers both a customer-facing travel portal (Express + Handlebars SSR) and a secured administrative Single-Page Application (Angular SPA) backed by a RESTful API and MongoDB persistence layer.
 
 ---
 
-## Module Six: Angular Admin SPA Components & Full REST CRUD
+## Table of Contents
 
-In this module, the administrative **Single-Page Application (SPA)** is built under `app_admin/` using **Angular** and **Bootstrap CSS**, backed by full **CRUD** (`POST`, `GET`, `PUT`, `DELETE`) REST endpoints on the Express API (`app_api`).
-
-### Objectives & Rubric Criteria Addressed
-
-1. **Full CRUD REST API (`app_api/controllers/trips.js`, `app_api/routes/index.js`, `app.js`):**
-   - `GET /api/trips` & `GET /api/trips/:tripCode`: Retrieve all trips or a single trip by code.
-   - `POST /api/trips` (`tripsAddTrip`): Validates and inserts a new trip into MongoDB (`201 Created`, or `400 Bad Request` on validation/duplicate code errors).
-   - `PUT /api/trips/:tripCode` (`tripsUpdateTrip`): Updates an existing trip by code with schema validation (`200 OK`, `404 Not Found`, or `400 Bad Request`).
-   - `DELETE /api/trips/:tripCode` (`tripsDeleteTrip`): Removes a trip by code (`200 OK` or `404 Not Found`).
-   - Updated `/api` CORS middleware in `app.js` to allow `GET, POST, PUT, DELETE, OPTIONS` and respond cleanly to `OPTIONS` preflight requests.
-2. **Angular Admin SPA (`app_admin/`):**
-   - `Trip` interface (`app_admin/src/app/models/trip.ts`) and reactive form/date utilities (`app_admin/src/app/utils/trip-form.ts`).
-   - `TripData` service (`app_admin/src/app/services/trip-data.service.ts`) implementing `getTrips()`, `getTrip()`, `addTrip()`, `updateTrip()`, and `deleteTrip()` against `http://localhost:3000/api/trips`.
-   - `Navbar` (`app_admin/src/app/navbar/`), `TripListing` (`app_admin/src/app/trip-listing/`), and refactored reusable `TripCard` (`app_admin/src/app/trip-card/`) styled with Bootstrap 5.
-   - `AddTrip` (`app_admin/src/app/add-trip/`) and `EditTrip` (`app_admin/src/app/edit-trip/`) components using Angular reactive forms, validation, and client-side routing (`app_admin/src/app/app.routes.ts`).
-3. **Running the Admin SPA Alongside Express:**
-   ```bash
-   # Terminal 1: Start Express API and public website on http://localhost:3000
-   npm start
-
-   # Terminal 2: Start Angular Admin SPA on http://localhost:4200
-   cd app_admin
-   npm install
-   npm start
-   ```
+- [Portfolio Journal Reflection (Module Eight)](#portfolio-journal-reflection-module-eight)
+  - [Architecture](#architecture)
+  - [Functionality](#functionality)
+  - [Testing](#testing)
+  - [Reflection](#reflection)
+- [Getting Started](#getting-started)
+- [API Endpoints](#api-endpoints)
+- [Project Structure](#project-structure)
+- [Module Development History](#module-development-history)
+- [Git Branching Strategy](#git-branching-strategy)
 
 ---
 
-## Module Five: Separation of Concerns & RESTful API Refactoring
+## Portfolio Journal Reflection (Module Eight)
 
-In this module, database access is fully decoupled from the Express MVC server (`app_server`) and isolated behind the standalone RESTful API layer (`app_api`) mounted at `/api` (case-insensitive, supporting `/API` as well). This separation allows the API to serve multiple clients—the Express Handlebars server, future Angular SPAs, and external HTTP callers such as Postman.
+### Architecture
 
-### Objectives & Rubric Criteria Addressed
+#### Compare and contrast the types of frontend development you used in your full stack project, including Express HTML, JavaScript, and the single-page application (SPA).
 
-1. **Separation of Concerns (`app_server` vs. `app_api`):**
-   - Removed embedded Mongoose/database models (`app_server/models/`) from the Express server layer so `app_server` has zero direct dependency on Mongoose or MongoDB.
-   - Refactored `app_server/controllers/travel.js` to act as an HTTP client that calls `GET /api/trips` via `fetch()` and passes the resulting JSON array (or fallback error message) into `app_server/views/travel.hbs`.
-2. **Standardized REST API Routes (`app_api/routes/index.js` & `app.js`):**
-   - `GET /api/trips`: Retrieves the full collection of trips as JSON (`200 OK`, or `404` when empty).
-   - `GET /api/trips/:tripCode`: Retrieves a matching trip by unique `code` parameter using Mongoose `Trip.find({ code: req.params.tripCode })`.
-   - Added JSON error handling in `app.js` so invalid `/api/*` requests return structured JSON payloads with proper HTTP status codes (`404`, `500`) instead of HTML error pages.
-3. **API Verification:**
-   - Verified `GET /api/trips`, `GET /API/trips`, `GET /api/trips/:tripCode` (`GALR210214`, `DAWR210315`, `CLAR210420`), `404` handling for unknown trip codes and unknown `/api/*` paths, CORS headers, and `/travel` rendering from the live API.
+Throughout the Travlr Getaways project, three complementary frontend approaches were used, each suited to a different stage and user role:
 
----
+1. **Static HTML & Express Static Assets (`public/*.html`):**
+   - Initially, static HTML pages (`index.html`, `travel.html`, `rooms.html`, `meals.html`, `news.html`, `about.html`, `contact.html`) were served directly by Express using `express.static`. Static HTML is simple to host and fast to deliver, but every page duplication (headers, footers, trip cards) has to be maintained manually and cannot adapt dynamically to database changes without editing source files.
+2. **Server-Side Rendered Express HTML with Handlebars (`app_server/views/*.hbs`) & JavaScript:**
+   - Moving into an MVC architecture (`app_server/`), static markup was replaced by Handlebars templates (`index.hbs`, `travel.hbs`, `error.hbs`) and shared partials (`partials/header.hbs`, `partials/footer.hbs`). Instead of hardcoding trip cards, the Express controller (`app_server/controllers/travel.js`) executes server-side JavaScript (`fetch()` against `GET /api/trips`), receives live JSON data, and compiles complete HTML on the server using `{{#each trips}}` before sending the response to the browser. This improves SEO, reduces duplicated layout code, and keeps customer pages lightweight on the client, though each navigation still triggers a full server page reload.
+3. **Angular Single-Page Application (`app_admin/`):**
+   - For the administrative portal, an Angular SPA was built with TypeScript, Bootstrap 5, reactive forms, and client-side routing (`app_admin/src/app/app.routes.ts`). Unlike Express/Handlebars server rendering, the browser loads the Angular application bundle once and dynamically swaps views (`TripListing`, `AddTrip`, `EditTrip`, `Login`) via `Router` while exchanging only JSON payloads with `http://localhost:3000/api` through `HttpClient`. While an SPA has a steeper initial setup and build step than static HTML or Handlebars, it provides an app-like interactive experience, immediate client-side form validation, reactive state updates with Angular signals, and clean route/HTTP security integration (`authGuard` and `JwtInterceptor`).
 
-## Module Four: Database Integration with MongoDB & Mongoose Schemas
+#### Why did the backend use a NoSQL MongoDB database?
 
-In this module, the Travlr Getaways application transitions from reading local JSON data files to a fully integrated **NoSQL persistence tier** powered by **MongoDB** and the **Mongoose** Object Data Modeling (ODM) library. The application now establishes a persistent database connection lifecycle, enforces schema validation contracts, seeds mock catalog data, exposes RESTful API endpoints delivering JSON payloads, and renders dynamic travel packages to the browser directly from the live database.
+The backend (`app_api/`) uses **MongoDB** paired with **Mongoose** (`app_api/models/db.js`) because a document-oriented NoSQL database aligns naturally with a JavaScript/MEAN full-stack architecture:
 
-### Objectives & Rubric Criteria Addressed
-
-1. **Database Access Module (`app_api/models/db.js` & `app_server/models/db.js`):**
-   - Implemented a dedicated JavaScript module utilizing the `mongoose` library to connect to the `travlr` MongoDB database (`mongodb://127.0.0.1:27017/travlr`).
-   - Configured robust connection lifecycle event listeners (`connected`, `error`, `disconnected`) providing real-time logging of database health to the console.
-   - Built a comprehensive graceful shutdown handler (`gracefulShutdown`) intercepting `SIGUSR2` (nodemon live reloads), `SIGINT` (application termination / Ctrl+C), and `SIGTERM` (container / platform process termination), ensuring socket connections close cleanly without data corruption.
-   - Incorporated Windows platform support via Node.js `readline` interface to intercept and emit `SIGINT` signals on Windows command lines.
-   - Required database initialization early in the Express application lifecycle within `app.js`.
-
-2. **API Integration & Trip Schema with Validation (`app_api/models/travlr.js`, `app_api/controllers/trips.js`, `app_api/routes/index.js`):**
-   - Defined the formal Mongoose schema (`tripSchema`) enforcing strict data validation rules suitable for Travlr Getaways' software specifications:
-     - `code`: `String`, `required: true`, `unique: true`, `index: true`, `trim: true` (unique trip code identifier)
-     - `name`: `String`, `required: true`, `index: true`, `trim: true` (destination title)
-     - `length`: `String`, `required: true`, `trim: true` (trip duration)
-     - `start`: `Date`, `required: true` (scheduled departure date)
-     - `resort`: `String`, `required: true`, `trim: true` (resort name & rating)
-     - `perPerson`: `String`, `required: true`, `trim: true` (package rate per traveler)
-     - `image`: `String`, `required: true`, `trim: true` (card image asset filename)
-     - `description`: `String`, `required: true` (rich HTML narrative description)
-   - Created the RESTful API controller (`app_api/controllers/trips.js`) providing asynchronous query logic:
-     - `tripsList`: Queries `Trip.find({}).exec()` and returns all trips as a structured JSON array with HTTP `200 OK` (or `404 Not Found` / `500 Internal Server Error`).
-     - `tripsFindByCode`: Queries `Trip.findOne({ 'code': req.params.tripCode }).exec()` to return a single vacation package matching the unique route parameter.
-   - Configured the API router (`app_api/routes/index.js`) mapping `GET /api/trips` and `GET /api/trips/:tripCode`.
-   - Mounted `/api` in `app.js` with full Cross-Origin Resource Sharing (CORS) headers to support external clients, API testing tools, and Single-Page Applications.
-
-3. **Populate Database (`app_api/models/seed.js`, `data/trips.json`, `trips.json`):**
-   - Created a standalone, production-ready seeding utility (`app_api/models/seed.js` and npm script `npm run seed`).
-   - Populated the `trips` collection with sample destination packages matching the software specifications:
-     - **Gale Reef** (`GALR210214`): Emerald Bay, 3 stars ($799.00)
-     - **Dawson’s Reef** (`DAWR210315`): Blue Lagoon, 4 stars ($1,199.00)
-     - **Claire’s REEF** (`CLAR210420`): Coral Sands, 5 stars ($1,999.00)
-   - Updated root `trips.json` and `data/trips.json` to ensure full compatibility with submission requirements and seedgoose integration.
-
-4. **Live Data Rendering & Customer-Facing Delivery (`app_server/controllers/travel.js`):**
-   - Refactored `app_server/controllers/travel.js` from static file system reading (`fs.readFileSync`) to asynchronous Mongoose queries (`await Trip.find({}).exec()`).
-   - Verified that customer requests to `http://localhost:3000/travel` pull live destination records directly from MongoDB and compile seamlessly into the Handlebars template (`travel.hbs`).
-
-5. **Testing & Database Inspection:**
-   - Validated database loading using the MongoDB Shell (`mongosh`) inspection tool, verifying 3 records in collection `travlr.trips`.
-   - Verified JSON API endpoint responses via `curl -i http://localhost:3000/api/trips` and `curl -i http://localhost:3000/api/trips/GALR210214`.
-   - Captured visual proof of inspection:
-     - `screenshots/Module4_MongoDB_Inspection.png`: Database inspection dashboard displaying `mongosh` queries, collection count, schema validation definitions, and JSON response checks.
-     - `screenshots/Module4_Travel_Page_Database_Rendered.png`: Full-page browser screenshot of the live customer-facing travel catalog rendered dynamically from MongoDB.
+- **Native JSON/BSON Alignment:** Trip packages and user records are stored as BSON documents that map directly to JavaScript objects and JSON payloads consumed by Express (`app_api`), Handlebars (`app_server`), and Angular (`app_admin`), eliminating the impedance mismatch and complex object-relational joins of SQL tables.
+- **Flexible Schema Evolution with Application-Level Validation:** As the project evolved from static mockups (`name`, `image`, `description`) to full database records (`code`, `name`, `length`, `start`, `resort`, `perPerson`, `image`, `description` in `app_api/models/travlr.js`) and user credentials (`email`, `name`, `hash`, `salt` in `app_api/models/user.js`), MongoDB allowed rapid schema evolution while Mongoose enforced required fields, unique indexes (`code` and `email`), trimming, and type validation before persistence.
+- **Scalability & Performance:** Document reads for catalog listings (`Trip.find({})`) and single-key lookups (`Trip.find({ code })`) retrieve complete trip records in a single query without multi-table joins, supporting straightforward horizontal scaling as catalog volume grows.
 
 ---
 
-## Module Three: Static HTML to Templates with JSON
+### Functionality
 
-In this module, the customer-facing web application was transitioned from static HTML content to dynamic data-driven rendering using **JSON (JavaScript Object Notation)** and the **Handlebars (HBS)** templating engine within an Express Model-View-Controller (MVC) architecture.
+#### How is JSON different from JavaScript and how does JSON tie together the frontend and backend development pieces?
 
-### Objectives Achieved
-1. **Dynamic JSON Data Layer:**
-   - Extracted hardcoded destination trip items from static HTML into a structured JSON dataset (`data/trips.json` and root `trips.json`).
-   - Defined structured properties for each dive site/trip package: `name`, `image`, and `description`.
-   - Embedded verification indicators within destination descriptions to verify live JSON data ingestion versus legacy static markup.
-2. **Controller File System Integration (MVC):**
-   - Updated `app_server/controllers/travel.js` to utilize Node.js's built-in file system module (`fs`).
-   - Implemented synchronous file reading (`fs.readFileSync`) and parsing (`JSON.parse`) to load `trips.json` into memory.
-   - Passed the parsed `trips` array as template context into `res.render('travel', { title: 'Travlr Getaways', trips })`.
-3. **Handlebars (HBS) Dynamic Iteration:**
-   - Refactored `app_server/views/travel.hbs` to replace redundant static `<li>` cards with the Handlebars `{{#each trips}}` block helper.
-   - Bound destination images and titles dynamically using `{{this.image}}` and `{{this.name}}`.
-   - Utilized triple-brace expressions (`{{{this.description}}}`) to correctly render formatted multi-paragraph HTML descriptions without entity escaping.
-   - Maintained modular page composition via partial includes `{{> header }}` and `{{> footer }}`.
-4. **Testing & Verification:**
-   - Validated that navigating to `http://localhost:3000/travel` returns HTTP 200 OK.
-   - Confirmed full rendering of all trip cards dynamically populated from the JSON data file.
-   - Captured full-page verification screenshot saved to `screenshots/Module3_Express_Dynamic_JSON_Travel_Page.png`.
+Although **JSON (JavaScript Object Notation)** originated from JavaScript object literal syntax, the two serve very different purposes:
 
----
+- **JavaScript** is a full, Turing-complete programming language capable of executing logic, defining functions and classes, managing asynchronous control flow, and manipulating the DOM or Node.js runtime. JavaScript objects can contain methods, `undefined` values, comments, trailing commas, and unquoted property keys.
+- **JSON** is a lightweight, language-independent **text data-interchange format**. It supports only structured data types (objects, arrays, strings, numbers, booleans, and `null`), requires double-quoted property names and strings, and prohibits functions, executable code, and comments.
 
-## Module Two: Model View Controller (MVC) Routing & Handlebars Templating
+In Travlr Getaways, JSON acts as the universal contract tying every tier of the stack together:
 
-In this module, the web application was refactored from serving static HTML pages to a clean **Model-View-Controller (MVC)** architectural pattern using Express routing and the **Handlebars (HBS)** templating engine.
+1. **Persistence to API:** MongoDB stores trip and user records as BSON documents, which Mongoose hydrates into JavaScript objects in `app_api/controllers/trips.js` and `app_api/controllers/authentication.js`. Express serializes those objects into JSON strings via `res.json(...)`.
+2. **API to Customer Server (`app_server`):** `app_server/controllers/travel.js` sends an HTTP `GET` request with `'Accept': 'application/json'` to `/api/trips`, parses the JSON response via `response.json()`, and passes the resulting array to `travel.hbs` for server-side rendering.
+3. **API to Admin SPA (`app_admin`):** `TripData` (`app_admin/src/app/services/trip-data.service.ts`) uses Angular's `HttpClient` to deserialize JSON arrays/objects into strongly typed TypeScript `Trip` and `AuthResponse` models, and serializes reactive form values back into JSON request bodies on `POST`, `PUT`, and authentication calls.
 
-### Objectives Achieved
-1. **MVC Architecture Setup:** Created the `app_server` directory structure to encapsulate server-side logic (`controllers/`, `routes/`, `views/`).
-2. **Handlebars Templating & Partials:** Isolated reusable fragments (`header.hbs`, `footer.hbs`) and registered them via `hbs.registerPartials`.
-3. **Route & Controller Registration:** Wired home (`/`) and travel (`/travel`) routes to their respective controllers.
+#### Provide instances in the full stack process when you refactored code to improve functionality and efficiencies, and name the benefits that come from reusable user interface (UI) components.
+
+Several targeted refactorings improved maintainability, decoupled responsibilities, and reduced code duplication across the stack:
+
+1. **Decoupling `app_server` from Direct Database Access (Module 5):**
+   - Initially, `app_server/controllers/travel.js` queried Mongoose directly via `app_server/models/`. Refactoring the server controller to fetch from `GET /api/trips` and removing `app_server/models/` established a true separation of concerns: all database logic and validation now live exclusively in `app_api/`, allowing both the customer site and the Angular SPA to share a single API source of truth. Centralized JSON error handling was also added in `app.js` so `/api/*` errors always return structured JSON instead of HTML error pages.
+2. **Backend Payload & Error-Handling Helpers (`app_api/controllers/trips.js`):**
+   - Rather than repeating field extraction and Mongoose error checks (`ValidationError`, `CastError`, duplicate key `11000`) across `tripsAddTrip` and `tripsUpdateTrip`, shared helpers (`buildTripPayload` and `handleMutationError`) were extracted to keep CRUD handlers concise, consistent, and safe against unexpected request body fields.
+3. **Shared Angular Form & Date Utilities (`app_admin/src/app/utils/trip-form.ts`):**
+   - Both `AddTrip` and `EditTrip` needed identical reactive form validation rules, available image lists, and HTML `<input type="date">` / ISO-8601 conversions. Extracting `AVAILABLE_TRIP_IMAGES`, `createTripForm()`, `toDateInputValue()`, and `toIsoStartDate()` eliminated duplicate form logic across components.
+4. **Centralized Authentication & Reusable UI Components (`app_admin/` and `app_server/`):**
+   - Extracting `AuthenticationService` and `JwtInterceptor` removed manual token parsing and `Authorization` header logic from individual components and `TripData` calls.
+   - Refactoring the trip catalog grid into a standalone `TripCard` component (`app_admin/src/app/trip-card/`)—alongside the `Navbar` component and Handlebars partials (`header.hbs`, `footer.hbs`)—demonstrated the core benefits of **reusable UI components**:
+     - **Single Source of Truth & Consistency:** Updating markup, Bootstrap styling, currency/date formatting, or image fallbacks (`onImageError`) in `TripCard` updates every trip card uniformly.
+     - **Separation of Concerns & Encapsulation:** `TripListing` manages list loading and array filtering, while each `TripCard` encapsulates its own edit navigation and inline delete confirmation state (`confirmingDelete`, `deleting`, `deleteError`) and communicates upward via `@Input() trip` and `@Output() tripDeleted`.
+     - **Testability & Reusability:** Smaller, focused components and partials are straightforward to unit test (`*.spec.ts`) and reuse across future views without duplicating templates or event handlers.
 
 ---
 
-## Module One: Express Framework & Static Shell
+### Testing
 
-In the initial module, the customer-facing web application shell was established using Node.js and the Express framework, serving static HTML content based on the client wireframe.
+#### Methods for request and retrieval necessitate various types of API testing of endpoints, in addition to the difficulties of testing with added layers of security. Explain your understanding of methods, endpoints, and security in a full stack application.
+
+A RESTful API maps standard **HTTP methods** to resource **endpoints** so clients can perform predictable operations and receive meaningful status codes:
+
+- **Public Read Endpoints:** `GET /api/trips` and `GET /api/trips/:tripCode` retrieve trip collections or individual packages (`200 OK` or `404 Not Found`). Because `GET` requests are safe and idempotent, they can be tested quickly in a browser, via `curl`, or through automated unit tests without altering database state.
+- **Authentication Endpoints:** `POST /api/register` and `POST /api/login` accept user credentials, validate required fields (`400 Bad Request`), check uniqueness (`409 Conflict` on duplicate email) or Passport `LocalStrategy` credentials (`401 Unauthorized` on invalid login), and return a signed JWT (`200 OK`).
+- **Protected Mutating Endpoints:** `POST /api/trips` (`201 Created`), `PUT /api/trips/:tripCode` (`200 OK`), and `DELETE /api/trips/:tripCode` (`200 OK`) modify MongoDB state. Testing these requires verifying request payloads, Mongoose schema validation (`400 Bad Request` on missing fields or duplicate `code`), `404 Not Found` handling for nonexistent codes, CORS `OPTIONS` preflight responses, and database persistence after each call.
+
+Introducing security layers—**PBKDF2-SHA512** salted password hashing (`app_api/models/user.js`), **Passport** local authentication (`app_api/config/passport.js`), **JWT** signing (`JWT_SECRET`, 1-hour expiry), Express **`authenticateJWT`** middleware (`app_api/routes/index.js`), Angular **`authGuard`** (`app_admin/src/app/guards/auth.guard.ts`), and **`JwtInterceptor`** (`app_admin/src/app/utils/jwt.interceptor.ts`)—makes testing significantly more involved:
+
+- **Authentication Prerequisites & Token Lifecycle:** Protected `POST`, `PUT`, and `DELETE` endpoints can no longer be tested in isolation. Testers must first authenticate against `POST /api/login` (or `POST /api/register`), capture the returned JWT, and attach `Authorization: Bearer <token>` headers to subsequent requests—while managing token expiration and `JWT_SECRET` environment configuration.
+- **Negative & Boundary Security Testing:** Every protected route and UI guard must be verified against missing headers, malformed Bearer strings, tampered signatures, and expired tokens to confirm that the API returns `401 Unauthorized` and the Angular SPA redirects unauthenticated users to `/login`.
+- **Client-Side Isolation in Unit Tests:** Frontend tests (`jwt.interceptor.spec.ts`, `authentication.service.spec.ts`) must mock HTTP traffic with `HttpTestingController`, construct synthetic JWT payloads with controlled `exp` timestamps, and clear `localStorage` between runs so security behavior is verified deterministically without coupling unit tests to a live database.
 
 ---
 
-## Project Structure (Module Five)
+### Reflection
 
-```text
-travlr/
-├── .gitignore                   # Ignores node_modules, build artifacts, logs, and OS files
-├── README.md                    # Project documentation and setup guide
-├── app.js                       # Express app configuration, Mongoose connection, JSON API error handling, and routing
-├── bin/
-│   └── www                      # Server entry point and HTTP port listener (port 3000)
-├── data/
-│   └── trips.json               # Seed dataset containing validated trip package records
-├── trips.json                   # Root dataset copy for submission package compatibility
-├── seed.js                      # Root convenience runner for database seeding
-├── package.json                 # Project dependencies, scripts (start, seed), and seedgoose config
-├── package-lock.json
-├── app_api/                     # RESTful API Architecture
-│   ├── controllers/             # API Controllers returning JSON payloads
-│   │   └── trips.js             # tripsList (GET /api/trips) & tripsFindByCode (GET /api/trips/:tripCode)
-│   ├── models/                  # Mongoose Models and Database Access Modules
-│   │   ├── db.js                # Database connection lifecycle, events, & graceful shutdown
-│   │   ├── seed.js              # Database seeder utility populating MongoDB from trips.json
-│   │   └── travlr.js            # Mongoose Schema with strict validation rules for trips
-│   └── routes/                  # Express REST API routes
-│       └── index.js             # API route endpoints mounted at /api
-├── app_server/                  # MVC Server Architecture (Server-Side Rendering)
-│   ├── controllers/             # Controllers handling requests and rendering Handlebars views
-│   │   ├── main.js              # Home page controller
-│   │   └── travel.js            # Travel controller fetching live JSON from GET /api/trips
-│   ├── routes/                  # Express customer-facing route definitions
-│   │   ├── index.js             # Routes for home (/)
-│   │   ├── travel.js            # Routes for /travel
-│   │   └── users.js             # Routes for /users
-│   └── views/                   # Dynamic Handlebars template views
-│       ├── error.hbs            # Error template
-│       ├── index.hbs            # Default home template
-│       ├── travel.hbs           # Dynamic Travel page with {{#each trips}} iteration
-│       ├── layouts/             # Template layout wrappers
-│       │   └── layout.hbs       # Base layout
-│       └── partials/            # Reusable UI fragments
-│           ├── footer.hbs       # Common footer partial
-│           └── header.hbs       # Common header & navigation partial
-├── public/                      # Static assets served directly by Express
-│   ├── css/
-│   │   └── style.css            # Travlr Getaways stylesheet
-│   ├── images/                  # Logo, ad banners, and destination images (reef1.jpg, etc.)
-│   ├── js/
-│   └── *.html                   # Static HTML reference mockups
-└── screenshots/                 # Verification screenshots for assignment submission
-    ├── Module1_Express_Working.png
-    ├── Module2_Express_Travel_Page.png
-    ├── Module3_Express_Dynamic_JSON_Travel_Page.png
-    ├── Module4_MongoDB_Inspection.png
-    └── Module4_Travel_Page_Database_Rendered.png
-```
+#### How has this course helped you in reaching your professional goals? What skills have you learned, developed, or mastered in this course to help you become a more marketable candidate in your career field?
+
+CS 465 has been directly aligned with my goal of building production-ready, end-to-end web applications as a software engineer. Rather than studying frontend markup, APIs, databases, and authentication in isolation, building **Travlr Getaways** from static HTML files all the way to a secured MEAN stack application showed me how architectural decisions ripple across every layer of a system.
+
+Key skills I developed and strengthened through this course include:
+
+- **Full-Stack MEAN Architecture & Separation of Concerns:** Designing a clean multi-tier application separating static/SSR customer delivery (`app_server`), a stateless REST API (`app_api`), NoSQL persistence (`MongoDB` + `Mongoose`), and an administrative Angular SPA (`app_admin`).
+- **RESTful API Design & Data Modeling:** Writing Mongoose schemas with field-level validation and indexes, building full CRUD controllers (`GET`, `POST`, `PUT`, `DELETE`) with appropriate HTTP status codes, configuring CORS preflight handling, and managing database lifecycles and seeding.
+- **Modern Angular SPA Development:** Creating standalone components, reactive forms, shared form/date utilities, signal-based UI state, RxJS `HttpClient` services, client-side routing, and Bootstrap 5 responsive layouts.
+- **Application Security & Authentication:** Implementing salted PBKDF2-SHA512 password hashing, Passport local authentication, environment-configured JWT signing and verification, route guards (`CanActivateFn`), and HTTP interceptors.
+- **Engineering Workflow & Verification:** Managing iterative feature delivery across Git branches (`module1` through `module7` and `main`), writing unit specs (`vitest` / Angular `TestBed`), testing endpoints with `curl`/`mongosh`, and documenting architectural evolution cleanly.
+
+Together, these competencies—especially the ability to connect a typed SPA frontend to a secured, database-backed REST API while reasoning about refactoring, data serialization, and security testing—make me a stronger, more versatile candidate for full-stack and backend/frontend engineering roles.
 
 ---
 
 ## Getting Started
 
 ### Prerequisites
-* **Node.js** (v18.x or newer recommended)
-* **npm** (Node Package Manager)
-* **MongoDB** (v6.x or newer; community server running locally on port 27017 or remote cluster)
 
-### Installation
-1. Clone the repository:
+- **Node.js** (v18.x or newer recommended)
+- **npm**
+- **MongoDB** (v6.x or newer running locally on `mongodb://127.0.0.1:27017/travlr`)
+
+### Installation & Environment Setup
+
+1. Clone the repository and check out `main`:
    ```bash
    git clone https://github.com/BoomBloom/CS-465.git
    cd CS-465
+   git checkout main
    ```
-2. Switch to the `module5` branch:
-   ```bash
-   git checkout module5
-   ```
-3. Install dependencies:
+2. Install backend/server dependencies:
    ```bash
    npm install
    ```
+3. Configure environment variables for JWT authentication:
+   ```bash
+   cp .env.example .env
+   ```
+   Update `JWT_SECRET` inside `.env` with a strong secret value before starting the server.
+4. Install Angular Admin SPA dependencies:
+   ```bash
+   cd app_admin
+   npm install
+   cd ..
+   ```
 
 ### Populating the Database (Seeding)
-Ensure your MongoDB service is running, then run the automated seeder script:
+
+Ensure your MongoDB service is running, then seed the `travlr` database from `data/trips.json`:
+
 ```bash
 npm run seed
 ```
-This populates the `trips` collection in the `travlr` database with all required vacation records.
 
 ### Running the Application
-Start the Express server:
+
+Run the Express server (customer portal + REST API) and the Angular Admin SPA in separate terminals:
+
 ```bash
+# Terminal 1: Express server & REST API on http://localhost:3000
+npm start
+
+# Terminal 2: Angular Admin SPA on http://localhost:4200
+cd app_admin
 npm start
 ```
 
-Open your browser and navigate to:
-```
-http://localhost:3000/
-```
+- **Customer Portal (Handlebars SSR):** `http://localhost:3000/travel`
+- **Customer Home & Static Pages:** `http://localhost:3000/` (`rooms.html`, `meals.html`, `news.html`, `about.html`, `contact.html`)
+- **Admin SPA (Angular):** `http://localhost:4200/` (register or sign in at `/login` to add, edit, or delete trips)
 
-### Navigating & Testing Endpoints
-* **Customer Travel Catalog (Rendered from MongoDB via Handlebars):**
-  `http://localhost:3000/travel`
-* **REST API - Retrieve All Trips (JSON):**
-  `http://localhost:3000/api/trips`
-* **REST API - Retrieve Single Trip by Code (JSON):**
-  `http://localhost:3000/api/trips/GALR210214`
-* **Static Content Pages:**
-  - Home: `http://localhost:3000/`
-  - Rooms: `http://localhost:3000/rooms.html`
-  - Meals: `http://localhost:3000/meals.html`
-  - News: `http://localhost:3000/news.html`
-  - About: `http://localhost:3000/about.html`
-  - Contact: `http://localhost:3000/contact.html`
+### Running Angular Unit Tests
+
+```bash
+cd app_admin
+npm test
+```
 
 ### Database Inspection with `mongosh`
-To inspect the live MongoDB database directly from your command line:
+
 ```bash
 mongosh travlr
 ```
-Run diagnostic inspection commands:
+
 ```javascript
-// Display all collections
 show collections
-
-// Count documents in the trips collection
 db.trips.countDocuments()
-
-// Inspect all trip records with full schema formatting
 db.trips.find().pretty()
-
-// Query a single trip by code
-db.trips.find({ code: "GALR210214" }).pretty()
+db.users.find({}, { hash: 0, salt: 0 }).pretty()
 ```
 
 ---
 
+## API Endpoints
+
+| Method | Endpoint | Auth Required | Description |
+| :--- | :--- | :--- | :--- |
+| `POST` | `/api/register` | No | Register a new admin user (`name`, `email`, `password`) and return a signed JWT |
+| `POST` | `/api/login` | No | Authenticate via Passport Local (`email`, `password`) and return a signed JWT |
+| `GET` | `/api/trips` | No | Retrieve all trips from MongoDB |
+| `GET` | `/api/trips/:tripCode` | No | Retrieve a trip matching `:tripCode` |
+| `POST` | `/api/trips` | Bearer JWT | Create a new trip (validated against `tripSchema`) |
+| `PUT` | `/api/trips/:tripCode` | Bearer JWT | Update an existing trip by `:tripCode` |
+| `DELETE` | `/api/trips/:tripCode` | Bearer JWT | Delete an existing trip by `:tripCode` |
+
+---
+
+## Project Structure
+
+```text
+travlr/
+├── .env.example                           # Environment template (JWT_SECRET)
+├── .gitignore                             # Ignores node_modules, .env, logs, zips, and OS files
+├── CS_465_Software_Design_Document_Final.docx
+├── README.md                              # Portfolio documentation and Module 8 reflection
+├── app.js                                 # Express setup, Passport init, CORS, /api & SSR routing, error handlers
+├── package.json                           # Backend dependencies and scripts (start, seed)
+├── seed.js                                # Root convenience runner for database seeding
+├── trips.json                             # Root copy of trip seed data
+├── data/
+│   └── trips.json                         # Seed dataset of 6 trip packages
+├── bin/
+│   └── www                                # HTTP server entry point (port 3000)
+├── app_api/                               # RESTful API & Persistence Layer
+│   ├── config/
+│   │   └── passport.js                    # Passport LocalStrategy authenticating by email
+│   ├── controllers/
+│   │   ├── authentication.js              # register & login handlers returning JWTs
+│   │   └── trips.js                       # Full CRUD handlers (tripsList, tripsFindByCode, tripsAddTrip, tripsUpdateTrip, tripsDeleteTrip)
+│   ├── models/
+│   │   ├── db.js                          # Mongoose connection lifecycle & graceful shutdown
+│   │   ├── seed.js                        # Database seeder script
+│   │   ├── travlr.js                      # Trip Mongoose schema & validation
+│   │   └── user.js                        # User Mongoose schema (PBKDF2-SHA512 & generateJWT)
+│   └── routes/
+│       └── index.js                       # /api routes & authenticateJWT middleware
+├── app_server/                            # Customer-Facing MVC Server (Handlebars SSR)
+│   ├── controllers/
+│   │   ├── main.js                        # Home page controller
+│   │   └── travel.js                      # Fetches JSON from GET /api/trips and renders travel.hbs
+│   ├── routes/
+│   │   ├── index.js                       # Home route (/)
+│   │   ├── travel.js                      # Travel route (/travel)
+│   │   └── users.js                       # Users route (/users)
+│   └── views/
+│       ├── error.hbs                      # Error template
+│       ├── index.hbs                      # Home template
+│       ├── travel.hbs                     # Dynamic trip catalog using {{#each trips}}
+│       ├── layouts/layout.hbs             # Base layout
+│       └── partials/                      # Reusable header.hbs & footer.hbs partials
+├── app_admin/                             # Administrative Angular SPA
+│   ├── package.json                       # Angular 22, Bootstrap 5, RxJS, Vitest dependencies
+│   ├── public/images/                     # Trip and UI image assets
+│   └── src/app/
+│       ├── app.config.ts                  # Router, HttpClient, and authInterceptProvider
+│       ├── app.routes.ts                  # Client routes with authGuard on add-trip & edit-trip
+│       ├── storage.ts                     # BROWSER_STORAGE InjectionToken
+│       ├── guards/auth.guard.ts           # Route guard redirecting unauthenticated users to /login
+│       ├── models/                        # Trip, User, AuthResponse TypeScript interfaces/classes
+│       ├── services/                      # TripData & AuthenticationService
+│       ├── utils/                         # JwtInterceptor & shared trip-form.ts helpers
+│       ├── navbar/                        # Reusable navigation bar with login/logout status
+│       ├── login/                         # Login & registration form component
+│       ├── trip-listing/                  # Admin catalog grid container
+│       ├── trip-card/                     # Reusable trip card with conditional Edit/Delete actions
+│       ├── add-trip/                      # Reactive form for creating trips
+│       └── edit-trip/                     # Reactive form for updating trips
+└── public/                                # Static HTML mockups, CSS, and images served by Express
+```
+
+---
+
+## Module Development History
+
+- **Module One:** Scaffolded the Express application and served static HTML mockups from `public/`.
+- **Module Two:** Refactored the customer site into MVC (`app_server/`) using Handlebars views and reusable `header.hbs`/`footer.hbs` partials.
+- **Module Three:** Transitioned `travel.hbs` from static markup to dynamic Handlebars iteration (`{{#each trips}}`) backed by `trips.json`.
+- **Module Four:** Integrated MongoDB and Mongoose (`app_api/models/db.js`, `travlr.js`, `seed.js`), created initial read API endpoints, and rendered live database records.
+- **Module Five:** Decoupled `app_server` from Mongoose so `app_server/controllers/travel.js` consumes `GET /api/trips` over HTTP `fetch()`, with centralized JSON error handling in `app.js`.
+- **Module Six:** Expanded `app_api` to full CRUD (`POST`, `GET`, `PUT`, `DELETE`), enabled CORS preflight support, and built the Angular Admin SPA (`app_admin/`) with `Navbar`, `TripListing`, `TripCard`, `AddTrip`, `EditTrip`, `TripData`, and shared form utilities.
+- **Module Seven:** Implemented PBKDF2-SHA512 password hashing (`User`), Passport local strategy, JWT issuance and verification (`authenticateJWT`), Angular `AuthenticationService`, `JwtInterceptor`, `Login`, and `authGuard`, and expanded the seed catalog to six packages plus the finalized Software Design Document.
+- **Module Eight:** Polished the repository documentation and added the CS 465 Portfolio Journal Reflection in `README.md`.
+
+---
+
 ## Git Branching Strategy
-Each course module builds progressively upon the previous one using dedicated branches:
-* `main`: Repository baseline.
-* `module1`: Static HTML shell in Express.js.
-* `module2`: Refactoring to MVC architecture (`app_server` with controllers, routes, and Handlebars templates).
-* `module3`: Static HTML to templates with dynamic JSON (`data/trips.json` & Handlebars `{{#each}}`).
-* `module4`: Database integration with MongoDB, Mongoose schemas, database seeding, and REST API (`app_api`).
-* `module5`: Separation of Concerns refactoring decoupling `app_server` from Mongoose and wiring `GET /api/trips` and `GET /api/trips/:tripCode`.
-* `module6` - `module7` *(upcoming)*: Angular Single-Page Application (SPA) admin interface and JWT authentication.
+
+- `main`: Final full-stack application, Software Design Document, and Module Eight portfolio README.
+- `module1` – `module7`: Progressive milestone baselines tracking the evolution from static HTML to the secured MEAN stack application.
+- `travlr_project_submission`: Project submission snapshot aligned with `main`.
